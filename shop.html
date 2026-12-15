@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop | Melt & Mail Chocolate</title>
+  <link rel="icon" href="assets/icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="shop">
+  <div class="page-hero" style="padding-bottom:70px">
+    <span class="eyebrow">Shop</span>
+    <h1>Every bar carries a message</h1>
+    <p>Each bar and gift box has its own QR stamp. Order here, then fill your message using the stamp.</p>
+  </div>
+
+  <section style="padding-top:50px">
+    <div class="container">
+      <div class="tabs" style="max-width:460px;margin:0 auto 40px;grid-template-columns:repeat(3,1fr)" id="filters">
+        <button class="tab active" data-f="all">All</button>
+        <button class="tab" data-f="bars">Bars</button>
+        <button class="tab" data-f="gifts">Gift Boxes</button>
+      </div>
+      <div class="products" id="grid"></div>
+    </div>
+  </section>
+
+  <div class="marquee"><div class="marquee__track">
+    <span>Free delivery above ₹499</span><span>QR stamp on every bar</span><span>PIN-protected</span><span>Ships across India</span>
+    <span>Free delivery above ₹499</span><span>QR stamp on every bar</span><span>PIN-protected</span><span>Ships across India</span>
+  </div></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    onSiteReady(() => {
+      const grid = document.getElementById("grid");
+      const show = (f) => {
+        $$("#filters .tab").forEach((t) => t.classList.toggle("active", t.dataset.f === f));
+        renderProducts(grid, f === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.cat === f));
+      };
+      $$("#filters .tab").forEach((t) => (t.onclick = () => show(t.dataset.f)));
+      show(location.hash === "#gifts" ? "gifts" : "all");
+    });
+  </script>
+</body>
+</html>

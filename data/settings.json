@@ -1,0 +1,13 @@
+{
+  "announcements": [
+    "FREE DELIVERY ON ORDERS ABOVE ₹499",
+    "EVERY BAR CARRIES A MESSAGE",
+    "SCAN · UPLOAD · SHARE A MEMORY",
+    "PIN-PROTECTED PRIVATE MESSAGES"
+  ],
+  "freeDeliveryAbove": 499,
+  "deliveryFee": 49,
+  "email": "hello@meltandmail.com",
+  "phone": "+91 00000 00000",
+  "instagram": "@meltandmail"
+}

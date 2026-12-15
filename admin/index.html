@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Melt & Mail</title>
+  <link rel="icon" href="../assets/icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+  <!-- LOGIN -->
+  <main id="loginView" class="login hidden">
+    <form class="login__card" id="loginForm">
+      <div class="login__logo"><img src="../assets/logo-t.png" alt="Melt & Mail"></div>
+      <h1>Admin Portal</h1>
+      <p class="muted">Sign in to manage products, orders and site settings.</p>
+      <div class="alert alert--error" id="loginErr"></div>
+      <div class="field"><label for="u">Username</label><input class="input" id="u" autocomplete="username" required></div>
+      <div class="field"><label for="p">Password</label><input class="input" id="p" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn--red btn--block" type="submit">Sign in</button>
+      <a href="../index.html" class="back-link">← Back to website</a>
+    </form>
+  </main>
+
+  <!-- APP -->
+  <div id="appView" class="shell hidden">
+    <aside class="side">
+      <div class="side__logo"><img src="../assets/logo-t.png" alt="Melt & Mail"></div>
+      <nav class="side__nav" id="sideNav">
+        <button data-tab="dashboard" class="active">📊 <span>Dashboard</span></button>
+        <button data-tab="products">🍫 <span>Products</span></button>
+        <button data-tab="orders">📦 <span>Orders</span> <em class="dot hidden" id="newDot"></em></button>
+        <button data-tab="settings">⚙️ <span>Site settings</span></button>
+        <button data-tab="account">🔑 <span>Account</span></button>
+      </nav>
+      <div class="side__foot">
+        <a href="../index.html" target="_blank" rel="noopener">↗ View website</a>
+        <button id="logoutBtn">⎋ Log out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section class="pane" id="tab-dashboard">
+        <header class="main__head"><div><h1>Welcome back 👋</h1><p class="muted">Here's how Melt & Mail is doing.</p></div></header>
+        <div class="stats" id="stats"></div>
+        <div class="grid2">
+          <div class="box"><h3>Latest orders</h3><div id="dashOrders"></div></div>
+          <div class="box"><h3>Quick actions</h3>
+            <div class="quick">
+              <button class="btn btn--red" data-go="new-product">＋ Launch a new product</button>
+              <button class="btn btn--dark" data-go="orders">📦 View orders</button>
+              <button class="btn btn--gold" data-go="settings">⚙️ Edit announcements</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="pane hidden" id="tab-products">
+        <header class="main__head">
+          <div><h1>Products</h1><p class="muted">Add a new launch, edit details, hide or remove products. Changes go live on the website at once.</p></div>
+          <button class="btn btn--red" id="addProductBtn">＋ Add product</button>
+        </header>
+        <div class="toolbar">
+          <input class="input" id="prodSearch" placeholder="Search products…">
+          <select class="input" id="prodFilter">
+            <option value="all">All categories</option><option value="bars">Bars</option><option value="gifts">Gift Boxes</option>
+          </select>
+        </div>
+        <div class="table-card"><table class="tbl" id="prodTable">
+          <thead><tr><th style="width:70px">Order</th><th>Product</th><th>Category</th><th>Price</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="pane hidden" id="tab-orders">
+        <header class="main__head"><div><h1>Orders</h1><p class="muted">Orders placed on the website. Update the status as you pack and ship.</p></div></header>
+        <div class="toolbar">
+          <input class="input" id="orderSearch" placeholder="Search by order ID, name, phone or city…">
+          <select class="input" id="orderFilter">
+            <option value="all">All statuses</option><option>New</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option>
+          </select>
+        </div>
+        <div class="table-card"><table class="tbl" id="orderTable">
+          <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="pane hidden" id="tab-settings">
+        <header class="main__head"><div><h1>Site settings</h1><p class="muted">Edit the scrolling announcement bar, delivery charges and contact details.</p></div></header>
+        <form class="box form" id="settingsForm">
+          <div class="field"><label>Announcement bar <small>(one message per line, up to 8)</small></label><textarea class="input" name="announcements" rows="5"></textarea></div>
+          <div class="row">
+            <div class="field"><label>Free delivery above (₹)</label><input class="input" name="freeDeliveryAbove" type="number" min="0" step="1"></div>
+            <div class="field"><label>Delivery charge (₹)</label><input class="input" name="deliveryFee" type="number" min="0" step="1"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Contact email</label><input class="input" name="email" type="email"></div>
+            <div class="field"><label>Contact phone</label><input class="input" name="phone"></div>
+          </div>
+          <div class="field"><label>Instagram handle</label><input class="input" name="instagram" placeholder="@meltandmail"></div>
+          <button class="btn btn--red" type="submit">Save settings</button>
+        </form>
+      </section>
+
+      <!-- ACCOUNT -->
+      <section class="pane hidden" id="tab-account">
+        <header class="main__head"><div><h1>Account</h1><p class="muted">Change your admin username or password. You'll be signed out after saving.</p></div></header>
+        <form class="box form" id="pwForm" style="max-width:520px">
+          <div class="alert alert--error" id="pwErr"></div>
+          <div class="field"><label>Username</label><input class="input" name="username" autocomplete="username"></div>
+          <div class="field"><label>Current password</label><input class="input" name="current" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label>New password <small>(at least 8 characters)</small></label><input class="input" name="next" type="password" autocomplete="new-password" required></div>
+          <div class="field"><label>Confirm new password</label><input class="input" name="confirm" type="password" autocomplete="new-password" required></div>
+          <button class="btn btn--red" type="submit">Update login</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT EDITOR -->
+  <div class="modal hidden" id="editor">
+    <div class="modal__card">
+      <header class="modal__head"><h2 id="edTitle">New product</h2><button class="drawer__close" id="edClose" aria-label="Close">×</button></header>
+      <div class="modal__body">
+        <form id="prodForm" class="form" novalidate>
+          <div class="alert alert--error" id="edErr"></div>
+          <div class="field"><label>Product name *</label><input class="input" name="name" maxlength="80" placeholder="e.g. Orange Zest Dark"></div>
+          <div class="row">
+            <div class="field"><label>Size / weight</label><input class="input" name="size" maxlength="40" placeholder="e.g. 80g bar"></div>
+            <div class="field"><label>Category</label><select class="input" name="cat"><option value="bars">Bars</option><option value="gifts">Gift Boxes</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Selling price (₹) *</label><input class="input" name="price" type="number" min="1" step="1"></div>
+            <div class="field"><label>MRP (₹) <small>shown crossed out</small></label><input class="input" name="mrp" type="number" min="0" step="1"></div>
+          </div>
+          <div class="field"><label>Badge <small>(optional label on the photo)</small></label>
+            <input class="input" name="badge" maxlength="20" list="badgeList" placeholder="e.g. NEW">
+            <datalist id="badgeList"><option>NEW</option><option>NEW LAUNCH</option><option>BESTSELLER</option><option>GIFT</option><option>LIMITED</option><option>SAVE 20%</option></datalist>
+          </div>
+          <div class="field"><label>Description</label><textarea class="input" name="desc" maxlength="400" rows="3" placeholder="One or two lines about the flavour."></textarea></div>
+          <div class="field">
+            <label>Product photo</label>
+            <div class="imgpick">
+              <img id="edImg" src="../assets/box-cut.png" alt="">
+              <div>
+                <label class="btn btn--dark upload-btn">⬆ Upload photo<input type="file" id="edFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+                <div class="muted small" style="margin-top:8px">or use: <button type="button" class="linkish" data-img="assets/box-cut.png">Box photo</button> · <button type="button" class="linkish" data-img="assets/choc.png">Chocolate pieces</button></div>
+                <label class="check"><input type="checkbox" name="box"> Tall photo (fit full height, best for box photos)</label>
+              </div>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" name="featured"> Show on Home page</label>
+          <label class="check"><input type="checkbox" name="visible" checked> Visible in shop</label>
+        </form>
+        <div class="preview">
+          <div class="muted small" style="margin-bottom:8px;text-align:center">Live preview</div>
+          <div id="edPreview"></div>
+        </div>
+      </div>
+      <footer class="modal__foot">
+        <button class="btn btn--ghost" id="edCancel">Cancel</button>
+        <button class="btn btn--red" id="edSave">Save product</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div class="modal hidden" id="confirm">
+    <div class="modal__card" style="max-width:420px">
+      <div style="padding:28px"><h2 id="cfTitle" style="margin-bottom:8px"></h2><p id="cfText" class="muted"></p></div>
+      <footer class="modal__foot"><button class="btn btn--ghost" id="cfNo">Cancel</button><button class="btn btn--red" id="cfYes">Delete</button></footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="admin.js"></script>
+</body>
+</html>

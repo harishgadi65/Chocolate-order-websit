@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Melt & Mail</title>
+  <link rel="icon" href="assets/icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="checkout">
+  <div class="page-hero">
+    <span class="eyebrow">Checkout</span>
+    <h1>Almost there</h1>
+    <p>Add your delivery details. Every bar comes with its own message stamp.</p>
+  </div>
+
+  <div class="container">
+    <div class="checkout" id="checkoutWrap">
+      <form class="panel" id="orderForm" novalidate>
+        <div class="alert alert--error" id="orderErr"></div>
+
+        <h3 style="margin-bottom:14px">1. Delivery details</h3>
+        <div class="row">
+          <div class="field"><label>Full name</label><input class="input" name="name" required></div>
+          <div class="field"><label>Phone</label><input class="input" name="phone" type="tel" maxlength="14" required></div>
+        </div>
+        <div class="field"><label>Email</label><input class="input" name="email" type="email"></div>
+        <div class="field"><label>Address</label><textarea class="input" name="address" style="min-height:80px" required></textarea></div>
+        <div class="row">
+          <div class="field"><label>City</label><input class="input" name="city" required></div>
+          <div class="field"><label>PIN code</label><input class="input" name="zip" inputmode="numeric" maxlength="6" required></div>
+        </div>
+
+        <h3 style="margin:18px 0 14px">2. Your message</h3>
+        <div class="tip" style="margin:0 0 18px;background:#fff3f1;border:2px dashed var(--red)">
+          ✉ <b>Your order ships with an Online QR stamp.</b> You add your message, lock it to the receiver's phone number and set a 4-digit PIN.
+          <a href="how-it-works.html#online" style="color:var(--red);font-weight:700;text-decoration:underline">See how it works</a>
+        </div>
+
+        <h3 style="margin:18px 0 14px">3. Payment</h3>
+        <div class="security">
+          <label class="sec-opt"><input type="radio" name="pay" value="UPI" checked><div><b>UPI / Cards</b><small>Pay securely online</small></div></label>
+          <label class="sec-opt"><input type="radio" name="pay" value="COD"><div><b>Cash on delivery</b><small>Pay when it arrives</small></div></label>
+        </div>
+        <button class="btn btn--red btn--block" type="submit" id="placeBtn">Place order</button>
+      </form>
+
+      <aside class="panel" style="align-self:start">
+        <h3 style="margin-bottom:14px">Order summary</h3>
+        <div id="summaryLines" style="display:grid;gap:10px"></div>
+        <div class="summary" style="background:transparent;padding:0">
+          <div><span>Subtotal</span><b id="sSub"></b></div>
+          <div><span>Delivery</span><b id="sShip"></b></div>
+          <div style="font-size:1.15rem"><span>Total</span><b id="sTotal" style="color:var(--red)"></b></div>
+        </div>
+        <small style="color:#8a7f75" id="freeNote"></small>
+      </aside>
+    </div>
+    <div class="panel hidden" id="done"></div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+  onSiteReady(() => {
+    const SHIP = SETTINGS.deliveryFee, FREE_AT = SETTINGS.freeDeliveryAbove;
+    $("#freeNote").textContent = `Free delivery on orders above ${rupee(FREE_AT)}.`;
+
+    function renderSummary() {
+      const items = Cart.items;
+      const sub = Cart.total();
+      const ship = sub === 0 || sub >= FREE_AT ? 0 : SHIP;
+      $("#summaryLines").innerHTML = items.length ? items.map((i) => {
+        const p = PRODUCTS.find((x) => x.id === i.id);
+        return p ? `<div class="line" style="grid-template-columns:54px 1fr auto"><img src="${esc(p.img)}" alt="" style="width:54px;height:54px"><div><h4>${esc(p.name)}</h4><small>Qty ${i.qty}</small></div><b>${rupee(p.price * i.qty)}</b></div>` : "";
+      }).join("") : `<div class="empty">Your cart is empty.<br><a href="shop.html" class="btn btn--red" style="margin-top:14px">Go to shop</a></div>`;
+      $("#sSub").textContent = rupee(sub);
+      $("#sShip").textContent = ship ? rupee(ship) : "Free";
+      $("#sTotal").textContent = rupee(sub + ship);
+      $("#placeBtn").disabled = !items.length;
+      $("#placeBtn").style.opacity = items.length ? 1 : .5;
+    }
+    document.addEventListener("cart:change", renderSummary);
+    renderSummary();
+
+    $("#orderForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const err = (m) => { const a = $("#orderErr"); a.textContent = m; a.classList.add("show"); a.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      if (!Cart.items.length) return err("Your cart is empty.");
+      for (const n of ["name", "address", "city"]) if (!f[n].value.trim()) return err("Please complete your delivery details.");
+      if (f.phone.value.replace(/\D/g, "").length < 10) return err("Enter a valid 10-digit phone number.");
+      if (!/^\d{6}$/.test(f.zip.value.trim())) return err("Enter a valid 6-digit PIN code.");
+
+      const btn = $("#placeBtn");
+      btn.disabled = true; btn.textContent = "Placing order…";
+      let orderId;
+      try {
+        const r = await fetch("/api/orders", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: Cart.items, pay: f.pay.value,
+            customer: { name: f.name.value, phone: f.phone.value, email: f.email.value, address: f.address.value, city: f.city.value, zip: f.zip.value },
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "Couldn't place the order.");
+        orderId = d.id;
+      } catch (ex) {
+        btn.disabled = false; btn.textContent = "Place order";
+        return err(ex.message === "Failed to fetch" ? "Couldn't reach the shop. Check your connection and try again." : ex.message);
+      }
+      Cart.clear();
+
+      $("#checkoutWrap").classList.add("hidden");
+      const done = $("#done");
+      done.classList.remove("hidden");
+      done.innerHTML = `<div class="success-box">
+        <div class="big">🍫</div>
+        <h2>Order placed!</h2>
+        <p>Order <b>${orderId}</b> is confirmed${f.pay.value === "COD" ? " (cash on delivery)" : ""}. We'll let you know when it ships.</p>
+        <p style="margin-top:10px">Your chocolate comes with its own message stamp. <a href="how-it-works.html#fill" style="color:var(--red);font-weight:700;text-decoration:underline">Here's how to fill it.</a></p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px">
+          <a href="shop.html" class="btn btn--red">Keep shopping</a>
+          <a href="story.html" class="btn btn--dark">Read our story</a>
+        </div></div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  });
+  </script>
+</body>
+</html>

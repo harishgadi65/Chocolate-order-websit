@@ -1,0 +1,13 @@
+# Admin login (hashed password) - never publish
+data/admin.json
+# Customer orders - private
+data/orders.json
+# Photos uploaded through the admin
+assets/uploads/*
+!assets/uploads/.gitkeep
+# Pre-edit image backups (still contain "CRAFT")
+assets/original/
+node_modules/
+*.tmp
+.DS_Store
+Thumbs.db
